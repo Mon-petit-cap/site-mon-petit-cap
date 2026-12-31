@@ -6,7 +6,7 @@
 const SITE = {
   contact: {
     telephone: "06 16 93 13 06",
-    email: "liotaudkylian1203@gmail.com",        // ex. "bonjour@exemple.fr"
+    email: "",        // ex. "bonjour@exemple.fr"
     whatsapp: "33616931306", // chiffres seulement, avec 33 : "33612345678"
     instagram: "https://www.instagram.com/ltd.kylian/", // ex. "https://www.instagram.com/monpetitcap"
     formulaire: ""    // facultatif : adresse d'un service de formulaire (voir README)
@@ -45,7 +45,7 @@ const SITE = {
      Une offre expirée disparaît toute seule. Les exemples disparaissent dès qu'une vraie offre existe.
      N'écrivez que des prix réellement constatés. */
   offres: [
-    { titre: "Escapade à Budapest", photo: "danube", depart: "Paris", dates: "4 jours, à dates imposées", inclus: "Vols repérés et idée d'hébergement", prix: 1000, observe: "26-12-2026", expire: "2027-01-08" },
+    { exemple: true, titre: "Escapade à Budapest", photo: "danube", depart: "Paris", dates: "4 jours, à dates imposées", inclus: "Vols repérés et idée d'hébergement", prix: null, observe: "", expire: "" },
     { exemple: true, titre: "Escapade à Prague", photo: "pont", depart: "Paris", dates: "4 jours, à dates imposées", inclus: "Vols repérés et idée d'hébergement", prix: null, observe: "", expire: "" }
   ],
 

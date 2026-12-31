@@ -12,7 +12,7 @@ const credit = (id) => { const p = SITE.photos[id]; if (p.fichier.startsWith("as
 
 /* En-tête et pied de page communs */
 const nav = [["index.html","Accueil","accueil"],["destinations.html","Destinations","destinations"],["offres.html","Offres flash","offres"],["prestations.html","Prestations","prestations"],["contact.html","Contact","contact"]];
-const brand = `<a class="brand" href="index.html"><img src="assets/logo/symbole.png" alt=""><span>MON PETIT <b>CAP</b></span></a>`;
+const brand = `<a class="brand" href="index.html"><img src="symbole.png" alt=""><span>MON PETIT <b>CAP</b></span></a>`;
 $("header").innerHTML = `<div class="wrap bar">${brand}<button class="burger" aria-expanded="false" aria-controls="menu">Menu</button>
 <nav id="menu">${nav.map(([h,t,k]) => `<a href="${h}"${k===page?' aria-current="page"':""}>${t}</a>`).join("")}</nav></div>`;
 $(".burger").onclick = (e) => { const o = $("#menu").classList.toggle("open"); e.target.setAttribute("aria-expanded", o); };

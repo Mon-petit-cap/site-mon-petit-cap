@@ -33,3 +33,25 @@ footer{background:#fff;margin-top:4rem;border-top:5px solid var(--bleu)}.foot{pa
 .promo{margin:2rem 0;border-left:6px solid #FAA934}.promo h2{margin-top:0}
 .tag{display:inline-block;background:#FAA934;color:#1d1d1d;padding:.2rem .7rem;border-radius:99px;font-size:.8rem}
 .card .btn{margin-top:.5rem}
+
+/* Finition responsive et accessibilité */
+html{scroll-behavior:smooth}
+body{letter-spacing:.005em}
+header{box-shadow:0 3px 18px rgba(20,50,30,.07)}
+nav a{padding:.35rem 0;transition:border-color .2s,color .2s}
+nav a:hover{color:var(--vert)}
+.hero{background-position:center}
+.hero>img{transition:transform 1.2s ease}
+.hero:hover>img{transform:scale(1.015)}
+.card{box-shadow:0 8px 26px rgba(25,60,35,.07);transition:transform .2s ease,box-shadow .2s ease}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(25,60,35,.12)}
+.card>img{transition:transform .35s ease}
+.card:hover>img{transform:scale(1.025)}
+section{padding-block:.5rem}
+.wrap>h2{margin-top:2.2em}
+.days li{position:relative}
+.days li::before{content:"";position:absolute;left:-9px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--orange);border:3px solid var(--fond)}
+.btn{transition:transform .15s ease,filter .15s ease}
+.btn:hover{transform:translateY(-1px)}
+input:focus,select:focus,textarea:focus{border-color:var(--vert);box-shadow:0 0 0 3px rgba(25,99,41,.12);outline:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
