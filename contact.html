@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact | Mon Petit Cap</title><meta name="description" content="Demandez votre voyage personnalisé.">
+<link rel="icon" href="assets/logo/symbole.png">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Questrial&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head>
+<body data-page="contact"><header></header><main>
+<div class="wrap"><h1>Parlons de votre voyage</h1><p>Par téléphone ou SMS : <a href="tel:0616931306">06 16 93 13 06</a>. Ou remplissez la demande ci-dessous.</p><form id="form">
+<label>Prénom<input name="Prénom" required autocomplete="given-name"></label><label>Adresse e-mail<input type="email" name="E-mail" required autocomplete="email"></label>
+<label>Destination souhaitée<input name="Destination"></label><label>Dates envisagées<input name="Dates" placeholder="ex. 10 au 17 juin"></label>
+<label>Nombre de voyageurs<input type="number" min="1" name="Voyageurs"></label><label>Budget approximatif (total)<input name="Budget"></label>
+<label class="full">Type de voyage<select name="Type"><option value="">Choisir</option><option>Détente</option><option>Road trip</option><option>Culture et ville</option><option>Nature et randonnée</option><option>Mélange</option></select></label>
+<label class="full">Informations complémentaires<textarea name="Message" rows="5"></textarea></label>
+<p class="full small">Vos informations servent uniquement à répondre à votre demande. <a href="mentions.html">En savoir plus</a></p>
+<div class="full"><button class="btn" value="mail">Envoyer par e-mail</button><button class="btn alt" value="whatsapp">Envoyer par WhatsApp</button><button class="btn alt" value="copie">Copier ma demande</button><p id="info" role="status"></p></div></form></div>
+</main><footer></footer><script src="js/data.js"></script><script src="js/main.js"></script></body></html>
