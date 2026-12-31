@@ -1,17 +1,32 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Accueil | Mon Petit Cap</title><meta name="description" content="Idées de voyages et itinéraires adaptés à vos envies, vos dates et votre budget.">
+<meta name="theme-color" content="#196329">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Mon Petit Cap"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Accueil | Mon Petit Cap"><meta property="og:description" content="Idées de voyages et itinéraires adaptés à vos envies, vos dates et votre budget.">
+<meta property="og:image" content="https://mon-petit-cap.github.io/site-mon-petit-cap/logo.png">
 <link rel="icon" href="symbole.png">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Questrial&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head>
-<body data-page="accueil"><header></header><main>
-<div class="hero" id="hero"><div class="wrap"><h1>Votre prochain voyage commence ici.</h1>
-<p>Découvrez des idées de voyages et imaginez un itinéraire adapté à vos envies, vos dates et votre budget.</p>
-<a class="btn" href="contact.html">Demander un voyage personnalisé</a><a class="btn alt" href="destinations.html">Voir les destinations</a></div></div>
-<p class="wrap small" id="credit"></p>
-<div class="wrap"><p class="lead">Je cherche, je compare et je construis votre itinéraire au meilleur rapport qualité-prix. Vous réservez vous-même, en toute liberté.</p>
-<div class="box promo"><h2>Offres flash</h2><p>Vous êtes libre sur les dates ? Profitez de tarifs repérés au bon moment.</p><a class="btn" href="offres.html">Voir les offres flash</a></div>
-<h2>Idées de circuits</h2><div class="grid" id="cards"></div>
-<h2>Deux façons de partir</h2><div class="grid"><div class="box"><h3>Circuits gratuits</h3><p>Des exemples prêts à consulter, avec étapes, activités et budget indicatif.</p><a href="destinations.html">Parcourir</a></div>
-<div class="box"><h3>Sur-mesure</h3><p>Une recherche adaptée à vos dates, votre groupe et votre budget.</p><a href="prestations.html">Comment ça marche</a></div></div></div>
+<body data-page="accueil"><a class="passer" href="#contenu">Aller au contenu</a><header></header><main id="contenu">
+<div class="hero" id="hero"><div class="wrap"><h1>Partez plus loin, pour moins cher.</h1>
+<p>Des itinéraires prêts à suivre, avec leur budget détaillé. Ou un voyage construit autour de vos dates et de vos envies.</p>
+<a class="btn" href="contact.html">Demander mon voyage</a><a class="btn clair" href="#circuits">Voir les circuits gratuits</a></div></div>
+<div class="wrap tableau"><h2>Prochains départs</h2><ul id="departs"></ul></div>
+<p class="wrap small credit" id="credit"></p>
+<div class="wrap" id="circuits"><h2>Trois circuits gratuits</h2><p class="chapo">Avec ou sans voiture, jour par jour, et un budget qui s'ajuste à votre ville de départ et au nombre de voyageurs.</p><div class="grid" id="cards"></div>
+<p><a href="destinations.html">Toutes les destinations</a></p></div>
+<div class="bande"><div class="wrap"><h2>Votre voyage sur mesure</h2><ol class="etapes">
+<li><b>Vous racontez</b><span>Destination ou simple envie, dates, budget, nombre de voyageurs.</span></li>
+<li><b>Je cherche</b><span>Vols, hébergements, transports et activités, au meilleur rapport qualité-prix.</span></li>
+<li><b>Vous recevez</b><span>Un carnet de voyage avec l'itinéraire et les options comparées.</span></li>
+<li><b>Vous réservez</b><span>Vous payez directement les compagnies et les hébergeurs.</span></li></ol>
+<a class="btn" href="contact.html">Raconter mon projet</a></div></div>
+<div class="wrap flashline"><div><h2>Libre sur les dates ?</h2><p>Les offres flash regroupent des tarifs repérés à dates imposées.</p></div><a class="btn alt" href="offres.html">Voir les offres flash</a></div>
+<div class="wrap faq"><h2>Questions fréquentes</h2>
+<details><summary>Les circuits sont-ils vraiment gratuits ?</summary><p>Oui. Vous pouvez les consulter, les enregistrer en PDF et les suivre comme vous le souhaitez.</p></details>
+<details><summary>Les prix affichés sont-ils garantis ?</summary><p>Non. Ce sont des tarifs indicatifs relevés à une date donnée. Vérifiez-les au moment de réserver.</p></details>
+<details><summary>Qui réserve les billets et le logement ?</summary><p>Vous. Mon Petit Cap conseille et prépare l'itinéraire, sans vendre de billets ni de séjours.</p></details>
+<details><summary>Puis-je voyager sans voiture ?</summary><p>Chaque circuit gratuit propose une version sans voiture, pensée pour la marche et les transports en commun.</p></details></div>
 </main><footer></footer><script src="data.js"></script><script src="main.js"></script></body></html>

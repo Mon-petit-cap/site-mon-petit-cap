@@ -3,12 +3,16 @@ const page = document.body.dataset.page;
 const eur = (n) => Math.round(n).toLocaleString("fr-FR") + " €";
 const total = (b) => b.reduce((s, x) => s + x[1], 0);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const src = (p, w) => p.fichier.startsWith("assets/") ? p.fichier :
+const local = (p) => p.fichier.includes("/");
+const src = (p, w) => local(p) ? p.fichier :
   "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(p.fichier) + "?width=" + w;
 const img = (id, w = 900) => { const p = SITE.photos[id];
   return `<img src="${src(p, w)}" alt="${esc(p.alt)}" loading="lazy">`; };
-const credit = (id) => { const p = SITE.photos[id]; if (p.fichier.startsWith("assets/")) return esc(p.auteur);
+const credit = (id) => { const p = SITE.photos[id]; if (local(p)) return esc(p.auteur);
   return `<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.fichier.replace(/ /g, "_"))}" target="_blank" rel="noopener">© ${esc(p.auteur)}, ${p.licence}</a>`; };
+
+/* Photo indisponible : on la masque proprement */
+document.addEventListener("error", (e) => { if (e.target.tagName === "IMG") e.target.classList.add("ko"); }, true);
 
 /* En-tête et pied de page communs */
 const nav = [["index.html","Accueil","accueil"],["destinations.html","Destinations","destinations"],["offres.html","Offres flash","offres"],["prestations.html","Prestations","prestations"],["contact.html","Contact","contact"]];
@@ -20,13 +24,88 @@ const c = SITE.contact;
 const tel = (c.telephone || "").replace(/\s/g, "");
 const social = [c.telephone && `<a href="tel:${tel}">${esc(c.telephone)}</a>`, c.whatsapp && `<a href="https://wa.me/${c.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>`,
   c.instagram && `<a href="${c.instagram}" target="_blank" rel="noopener">Instagram</a>`,
-  c.email && `<a href="mailto:${c.email}">E-mail</a>`].filter(Boolean).join(" · ") || "Contact : bientôt";
-$("footer").innerHTML = `<div class="wrap foot">${brand}<p>Votre voyage commence par une idée.</p><p>${social}</p>
-<p class="small">Conseil et conception d'itinéraires. Mon Petit Cap ne vend ni billets ni séjours et n'encaisse aucune réservation. <a href="mentions.html">Mentions légales</a></p></div>`;
+  c.email && `<a href="mailto:${c.email}">E-mail</a>`].filter(Boolean).join("") || "Contact : bientôt";
+$("footer").innerHTML = `<div class="wrap foot"><div>${brand}<p>Votre voyage commence par une idée.</p></div>
+<div><h2>Le site</h2>${nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</div>
+<div><h2>Me contacter</h2><p class="liens">${social}</p></div>
+<p class="legal">Conseil et conception d'itinéraires. Mon Petit Cap ne vend ni billets ni séjours et n'encaisse aucune réservation. <a href="mentions.html">Mentions légales</a></p></div>`;
 
 /* Cartes */
-const card = (ci) => `<article class="card">${img(ci.photo)}<div><p class="kicker">${ci.jours} jours · ${esc(ci.type)}</p><h3><a href="circuit.html?id=${ci.id}">${esc(ci.nom)}</a></h3>
+const card = (ci) => ci.departs ? cardGratuit(ci) : `<article class="card">${img(ci.photo)}<div><h3><a href="circuit.html?id=${ci.id}">${esc(ci.nom)}</a></h3><p class="quand">${ci.jours} jours, ${esc(ci.type)}</p>
 <p>${esc(ci.resume)}</p><p class="price">Dès ${eur(total(ci.budget)/ci.voyageurs)} <small>par personne, estimation</small></p><p class="small">${credit(ci.photo)}</p></div></article>`;
+
+/* Circuits gratuits avec ville de départ */
+const badge = `<span class="tag">Circuit gratuit</span>`;
+const fourchette = (a, b) => Math.round(a) === Math.round(b) ? eur(a) : `${Math.round(a).toLocaleString("fr-FR")} à ${eur(b)}`;
+function estimation(ci, d, n, avecVoiture, repas = 0, extras = 0) {
+  const extra = (avecVoiture ? ci.voiture || 0 : 0) / n + repas * (d.nuits + 1) + extras;
+  return (d.heberg || ci.heberg).map((h) => d.vol + h / n + extra);
+}
+const prixDes = (ci) => Math.min(...ci.departs.map((d) => estimation(ci, d, 2, false)[0]));
+function cardGratuit(ci) {
+  return `<article class="card">${img(ci.photo)}<div>${badge}<h3><a href="circuit.html?id=${ci.id}">${esc(ci.nom)}</a></h3>
+<p class="quand">${esc(ci.dates)}, ${esc(ci.duree)}</p><p>${esc(ci.resume)}</p><p class="price">Dès ${eur(prixDes(ci))} <small>par personne à deux, vol et logement</small></p><p class="small">${credit(ci.photo)}</p></div></article>`;
+}
+const jours = (liste) => `<ol class="days">${liste.map((d, i) => `<li${d.photo ? ' class="avec-photo"' : ""}><div><p class="kicker">Jour ${i + 1}, ${esc(d.trajet)}</p><h3>${esc(d.titre)}</h3><p>${esc(d.texte)}</p>
+${d.culture ? `<aside><b>${esc(d.culture[0])}</b><br>${esc(d.culture[1])}</aside>` : ""}</div>${d.photo ? `<figure>${img(d.photo, 600)}<figcaption class="small">${credit(d.photo)}</figcaption></figure>` : ""}</li>`).join("")}</ol>`;
+
+function ficheGratuite(ci) {
+  $("main").innerHTML = `<div class="hero short">${img(ci.photo, 1920)}<div class="wrap">${badge}<h1>${esc(ci.nom)}</h1></div></div>
+  <p class="wrap small">${credit(ci.photo)}</p>
+  <div class="wrap"><p class="lead">${esc(ci.resume)}</p>
+  <dl class="facts"><div><dt>Durée</dt><dd id="fduree">${esc(ci.duree)}</dd></div><div><dt>Dates</dt><dd id="fdates">${esc(ci.dates)}</dd></div><div><dt>Destination</dt><dd>${esc(ci.destination)}</dd></div><div><dt>Arrivée</dt><dd>${esc(ci.arrivee)}</dd></div></dl>
+  <p class="small">La durée du séjour et le programme sont adaptés aux dates réelles du vol choisi. Les horaires d'arrivée et de départ restent à confirmer.</p>
+  <div class="ancres"><a href="#budget">Budget</a><a href="#version">Jour par jour</a><a href="#conseils">Conseils</a></div>
+  <h2>Comment voulez-vous voyager ?</h2><div class="tabs" role="group" aria-label="Version du circuit">
+  <button type="button" data-v="avec">Circuit avec voiture<small>Complet et flexible</small></button><button type="button" data-v="sans">Circuit sans voiture<small>Simple et tranquille</small></button></div>
+  <section class="box prix" id="budget"><h2>Votre budget</h2><div class="choix"><label>Ville de départ<select id="ville">${ci.departs.map((d, i) => `<option value="${i}">${esc(d.ville)} : vol ${eur(d.vol)}</option>`).join("")}</select></label>
+  <label>Voyageurs<select id="nb">${[1,2,3,4,5,6].map((n) => `<option${n === 2 ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+  <label>Mon budget repas, par personne et par jour (facultatif)<input id="repas" type="number" min="0" step="1" placeholder="ex. ${ci.repas} €"></label>
+  <label>Activités et dépenses en plus, par personne pour le séjour (facultatif)<input id="extras" type="number" min="0" step="5" placeholder="montant en €"></label></div>
+  <p class="small">Budget repas estimé : environ ${ci.repas} € par personne et par jour, selon vos habitudes. Estimation indicative à ajuster, ajoutée au total seulement si vous saisissez un montant.</p>
+  <div id="tarif" aria-live="polite"></div></section>
+  <div id="version"></div>
+  <h2 id="conseils">Conseils pratiques</h2><div class="grid">${ci.conseils.map(([t, x]) => `<div class="box"><h3>${esc(t)}</h3><p>${esc(x)}</p></div>`).join("")}</div>
+  <p class="small">Horaires, tarifs et disponibilités changent : vérifiez-les avant de réserver. Informations relevées le ${esc(ci.releve)}.</p>
+  <p class="actions"><button type="button" class="btn alt" id="pdf">Enregistrer ce guide en PDF</button><a class="btn" id="ask" href="contact.html">Demander un voyage personnalisé</a><a class="btn alt" href="prestations.html">Nos prestations</a></p></div>`;
+  let v = "avec";
+  const depart = () => ci.departs[$("#ville").value];
+  const maj = () => {
+    const d = depart(), n = +$("#nb").value, car = v === "avec";
+    const repas = Math.max(0, +$("#repas").value || 0), extras = Math.max(0, +$("#extras").value || 0);
+    const [a, b] = estimation(ci, d, n, car, repas, extras);
+    const heb = d.heberg || ci.heberg;
+    const jrs = d.nuits + 1;
+    const ligne = (l, x) => `<li><span>${l}</span><b>${x}</b></li>`;
+    $("#tarif").innerHTML = `<p class="total">${fourchette(a, b)} <small>par personne, estimation</small></p>
+    <p class="small">Soit ${fourchette(a * n, b * n)} pour ${n} voyageur${n > 1 ? "s" : ""}.</p>
+    <ul class="detail">${ligne("Départ", `${esc(d.ville)}, ${esc(d.compagnie)}`)}${ligne("Dates", esc(d.dates))}
+    ${ligne("Vol aller-retour par personne", eur(d.vol))}
+    ${ligne("Hébergement total (logement entier)", `${fourchette(...heb)}, soit ${fourchette(heb[0] / n, heb[1] / n)} chacun`)}
+    ${car ? ligne("Location de voiture totale", `${eur(ci.voiture)}, soit ${eur(ci.voiture / n)} chacun`) : ligne("Transports sur place", "Budget transport à prévoir selon les déplacements choisis")}
+    ${ligne("Repas", repas ? `Votre budget : ${eur(repas * jrs)} chacun (${jrs} jours)` : `Non inclus. Repère : environ ${eur(ci.repas * jrs)} chacun (${jrs} jours)`)}
+    ${ligne("Activités et dépenses en plus", extras ? `${eur(extras)} chacun` : "Non incluses")}</ul>
+    ${d.note ? `<p class="small"><b>${esc(d.note)}</b></p>` : ""}
+    ${n > 4 ? `<p class="small"><b>À ${n}, vérifiez que le logement accueille tout le monde${car ? " et prévoyez une voiture plus grande" : ""} : le prix changera.</b></p>` : ""}
+    <p class="small">Le prix du billet change selon la ville (${ci.departs.map((x) => `${esc(x.ville)} ${eur(x.vol)}`).join(", ")}). Le logement reste le même à dates identiques.${d.heberg ? " Ce départ a lieu à d'autres dates : son logement a son propre prix." : ""}</p>
+    <p class="small">Estimation indicative, hors repas, dépenses personnelles, frais de bagages et assurances éventuels. Les tarifs peuvent évoluer selon les disponibilités.${repas || extras ? " Les montants que vous avez saisis sont ajoutés." : ""} ${car ? "Carburant et stationnement non compris." : ""} Prix à vérifier au moment de la réservation.</p>`;
+    $("#ask").href = `contact.html?destination=${encodeURIComponent(`${ci.nom} (départ ${d.ville}, ${car ? "avec" : "sans"} voiture)`)}`;
+  };
+  const voir = (x) => {
+    v = x; const p = ci[v], d = depart(), prog = (d.programmes && d.programmes[v]) || p.programme;
+    document.querySelectorAll(".tabs button").forEach((t) => t.setAttribute("aria-pressed", t.dataset.v === v));
+    $("#fduree").textContent = d.duree || ci.duree;
+    $("#fdates").textContent = d.dates;
+    $("#version").innerHTML = `<div class="two"><div><h2>Jour par jour, ${v} voiture</h2><p class="small">Départ de ${esc(d.ville)} : ${esc(d.dates)}.</p>${p.intro ? `<p>${esc(p.intro)}</p>` : ""}${jours(prog)}</div>
+    <div><h2>Se déplacer</h2><p>${esc(v === "avec" ? ci.voitureInfo : p.transport)}</p>${p.points ? carte(p.points) : ""}</div></div>`;
+    maj();
+  };
+  document.querySelectorAll(".tabs button").forEach((t) => (t.onclick = () => voir(t.dataset.v)));
+  $("#ville").onchange = () => voir(v);
+  ["#nb", "#repas", "#extras"].forEach((s) => ($(s).oninput = maj));
+  $("#pdf").onclick = () => window.print();
+  voir("avec");
+}
 
 /* Offres flash : les vraies offres non expirées, sinon les exemples */
 const today = new Date().toLocaleDateString("sv-SE");
@@ -47,7 +126,14 @@ if (page === "offres") {
 if (page === "accueil") {
   $("#hero").insertAdjacentHTML("afterbegin", img("accueil", 1920));
   $("#credit").innerHTML = credit("accueil");
-  $("#cards").innerHTML = SITE.circuits.slice(0, 3).map(card).join("");
+  const mois = { janvier: 1, février: 2, mars: 3, avril: 4, mai: 5, juin: 6, juillet: 7, août: 8, septembre: 9, octobre: 10, novembre: 11, décembre: 12 };
+  const quand = (ci) => { const [, j, nom, an] = ci.dates.match(/^(\d+).* (\S+) (\d{4})$/) || []; return an ? new Date(an, mois[nom] - 1, j).getTime() : Infinity; };
+  const gratuits = SITE.circuits.filter((x) => x.departs).sort((x, y) => quand(x) - quand(y));
+  $("#departs").innerHTML = gratuits.map((ci) => `<li><a href="circuit.html?id=${ci.id}">${img(ci.photo, 200)}
+    <span class="lieu"><b>${esc(ci.destination.split(",")[0].replace("Cagliari et le sud de la ", ""))}</b><span>${esc(ci.dates)}</span></span>
+    <span class="villes">Départ de ${ci.departs.map((d) => esc(d.ville)).join(", ")}</span>
+    <span class="des">dès <b>${eur(prixDes(ci))}</b></span></a></li>`).join("");
+  $("#cards").innerHTML = gratuits.map(card).join("");
 }
 
 if (page === "destinations") {
@@ -74,12 +160,13 @@ const budget = (b, n, j) => { const t = total(b), max = Math.max(...b.map((x) =>
   return `<div class="budget">${b.map(([l, v]) => `<div class="line"><span>${esc(l)}</span><b>${eur(v)}</b><i style="width:${(v / max) * 100}%"></i></div>`).join("")}
   <p class="price">${eur(t)} pour ${n} · ${eur(t / n)} par personne · ${eur(t / n / j)} par jour et par personne</p></div>`; };
 
-if (page === "circuit") {
+if (page === "circuit") (() => {
   const id = new URLSearchParams(location.search).get("id");
   const ci = SITE.circuits.find((x) => x.id === id);
   if (!ci) $("main").innerHTML = `<div class="wrap"><h1>Circuit introuvable</h1><p><a class="btn" href="destinations.html">Voir les destinations</a></p></div>`;
   else {
     document.title = ci.nom + " | Mon Petit Cap";
+    if (ci.departs) return ficheGratuite(ci);
     const ask = `contact.html?destination=${encodeURIComponent(ci.nom)}`;
     $("main").innerHTML = `<div class="hero short">${img(ci.photo, 1920)}<div class="wrap"><h1>${esc(ci.nom)}</h1><p>${ci.jours} jours, ${ci.nuits} nuits · ${esc(ci.type)}</p></div></div>
     <p class="wrap small">${credit(ci.photo)}</p>
@@ -91,7 +178,7 @@ if (page === "circuit") {
     ${ci.variante ? `<h3>Variante : ${esc(ci.variante.nom)}</h3><p>${esc(ci.variante.texte)}</p>${ci.variante.budget ? budget(ci.variante.budget, ci.voyageurs, ci.jours) : ""}` : ""}
     <p><a class="btn" href="${ask}">Demander une version personnalisée</a></p></div>`;
   }
-}
+})();
 
 if (page === "contact") {
   const f = $("#form"), info = $("#info");
@@ -107,8 +194,14 @@ if (page === "contact") {
       try { const r = await fetch(c.formulaire, { method: "POST", body: new FormData(f), headers: { Accept: "application/json" } });
         if (!r.ok) throw 0; f.reset(); info.textContent = "Demande envoyée, merci !"; }
       catch { info.textContent = "L'envoi a échoué. Utilisez le bouton Copier."; } return; }
-    location.href = `mailto:${c.email}?subject=${encodeURIComponent("Demande de voyage")}&body=${encodeURIComponent(message())}`;
-    info.textContent = "Votre messagerie s'ouvre : il reste à appuyer sur Envoyer.";
+    const sujet = "Demande de voyage" + (f.Destination.value ? " : " + f.Destination.value : "");
+    const corps = "Bonjour,\r\n\r\nVoici ma demande :\r\n\r\n" + message().replace(/\r?\n/g, "\r\n");
+    const mailto = `mailto:${c.email}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+    const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(c.email)}&su=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+    info.innerHTML = `Votre messagerie devrait s'ouvrir : il reste à appuyer sur <b>Envoyer</b>.<br>
+      <b>Rien ne s'ouvre ?</b> <a id="mailto" href="${esc(mailto)}">Réessayer</a> · <a href="${esc(gmail)}" target="_blank" rel="noopener">Écrire avec Gmail</a> ·
+      ou copiez votre demande (bouton ci-dessus) et envoyez-la à <b>${esc(c.email)}</b>, ou utilisez WhatsApp.`;
+    $("#mailto").click();
   };
   if (!c.whatsapp) $("[value=whatsapp]").hidden = true;
   if (!c.email && !c.formulaire) { $("[value=mail]").hidden = true; info.textContent = "L'adresse de contact n'est pas encore renseignée : vous pouvez copier votre demande."; }
